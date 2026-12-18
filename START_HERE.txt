@@ -1,0 +1,35 @@
+SENTINEL FLOW | Batch 6, CSE-A | Guide Mr. K. Pavan Kumar
+One website. No older project folder or file merging required.
+
+1. Stop any previous server with Ctrl+C. Extract this ZIP to a writable folder.
+2. Open SentinelFlow. Double-click START_WINDOWS.bat. Keep the terminal open.
+   Requires Python 3.13 or 3.12 (64-bit) with py launcher. First setup needs internet.
+3. Go to http://127.0.0.1:8502 if the browser does not open.
+4. On Live dashboard choose Wi-Fi (up), then Start monitoring. Use an ordinary video.
+   Watch the graph. Three consecutive samples at or above the threshold in one direction
+   trigger a rate warning. A warning alone cannot establish an attack.
+5. On the same dashboard click Run 300 flows for the separate recorded ML demo.
+   The Dataset replay page includes CSV upload, detailed alerts and Inspect.
+   Model evaluation shows the bundled test split. Audit history verifies stored replay events.
+   Additional runs append to this audit, so its total may exceed 156.
+6. Click Download demo report for a summary without IP addresses.
+7. Optional Packet & flow analysis requires Npcap on Windows (https://npcap.com/#download).
+   Scapy installation is attempted by the same launcher. Restart after Npcap installation.
+   Only use your own authorized device. Choose the local adapter and confirm permission.
+   Start capture, browse normally, then Stop. Use care with JSON exports containing IPs.
+   Experimental ML only scores eligible closed TCP flows. Some traffic will remain unscored.
+8. Stop monitoring and capture before leaving the demo. Ctrl+C in the terminal stops the server.
+
+The trained classifier supports BENIGN and DDoS. Live Wi-Fi counters, replay predictions
+and optional packet analysis are shown separately so the audience can identify the data source.
+
+QUICK REVIEW DEMO
+Open Threat analysis. Enable Alert sound and click Run safe demo.
+Read the SIMULATED banner. Show the evidence column and priority filter.
+Click Live indicators to return to actual session alerts.
+To try the log checker, expand Check failed sign-ins and select
+data/example_logins.csv (synthetic). Choose Check log.
+For live patterns, use Packet & flow analysis on your own laptop.
+Leave Hide IPs enabled for presentations. Avoid sharing raw session exports.
+Only replay events go into the audit history. The new Windows audit starts
+in %LOCALAPPDATA%/SentinelFlow/review. Older logs remain separate.

@@ -1,0 +1,11 @@
+{
+  "status_api": "passed",
+  "permission_confirmation": "passed",
+  "stop_api": "passed",
+  "v2_live_interfaces": "passed",
+  "v2_model_metrics": "passed",
+  "optional_dependency_absence": "handled; Scapy not installed in this workspace",
+  "actual_packet_capture": "not tested; needs Scapy/Npcap on authorized device",
+  "browser_ui": "JavaScript syntax check only; browser executable unavailable",
+  "ml_scoring": "synthetic flow metadata unit test, not accuracy or live classification validation"
+}

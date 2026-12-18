@@ -1,0 +1,2 @@
+Concurrent replay and local counter API passed. Processed 300. Verified 156. Samples: 13 Interface: lo
+No packet capture or Windows GUI test performed.

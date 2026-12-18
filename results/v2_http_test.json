@@ -1,0 +1,18 @@
+{
+  "live_api": "passed",
+  "interface_tested": "lo",
+  "live_samples": 2,
+  "latest_sample": {
+    "download_mbps": 0.08872429484201434,
+    "upload_mbps": 0.08872429484201434,
+    "rx_pps": 23.97953914649036,
+    "tx_pps": 23.97953914649036,
+    "rx_bytes": 11100,
+    "tx_bytes": 11100,
+    "timestamp": "2026-12-18T16:00:22.507456+00:00"
+  },
+  "live_test_notes": "Actual local OS counters observed on an available workspace network interface. Not Windows/Wi-Fi or live attack validation. Threshold rules also tested with mocked counters.",
+  "replay_api": "passed",
+  "replay_processed": 300,
+  "audit_verified": 156
+}

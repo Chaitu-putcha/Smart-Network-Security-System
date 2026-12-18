@@ -1,0 +1,268 @@
+{
+  "data_mode": "synthetic-demo",
+  "source_note": "Offline synthetic demo; no real-world conclusions.",
+  "manifest": [
+    {
+      "generator": "train.synthetic",
+      "seed": 4806,
+      "rows": 6000
+    }
+  ],
+  "cleaning": {
+    "rows_before_cleaning": 6000,
+    "rows_after_cleaning": 6000,
+    "excluded_small_classes": {}
+  },
+  "split": {
+    "train": 3600,
+    "validation": 1200,
+    "test": 1200
+  },
+  "class_counts": {
+    "BENIGN": 3933,
+    "DEMO_DDOS": 942,
+    "DEMO_SCAN": 717,
+    "DEMO_BRUTE_FORCE": 408
+  },
+  "labels": [
+    "BENIGN",
+    "DEMO_BRUTE_FORCE",
+    "DEMO_DDOS",
+    "DEMO_SCAN"
+  ],
+  "features": [
+    "Flow Duration",
+    "Total Fwd Packets",
+    "Total Backward Packets",
+    "Total Length of Fwd Packets",
+    "Total Length of Bwd Packets",
+    "Fwd Packet Length Mean",
+    "Bwd Packet Length Mean",
+    "Flow IAT Mean",
+    "Flow IAT Std",
+    "Fwd IAT Mean",
+    "Bwd IAT Mean",
+    "Average Packet Size"
+  ],
+  "selection": "Highest validation macro F1; same fixed disjoint split for all predefined configurations/seeds; test never used for selection. Sampling is class-capped, not representative prevalence.",
+  "chosen_model": "RF balanced",
+  "chosen_seed": 4809,
+  "chosen_metrics": {
+    "model": "RF balanced",
+    "seed": 4809,
+    "fit_seconds": 0.21574020599973665,
+    "batch_inference_ms_per_row": 0.010532025833451067,
+    "validation_macro_f1": 0.7688812092477734,
+    "accuracy": 0.9183333333333333,
+    "macro_precision": 0.8094008086875946,
+    "macro_recall": 0.7490905439238711,
+    "macro_f1": 0.7506120484143668,
+    "attack_recall": 0.8159806295399515,
+    "benign_fpr": 0.015247776365946633,
+    "confusion_matrix": [
+      [
+        775,
+        9,
+        3,
+        0
+      ],
+      [
+        72,
+        6,
+        4,
+        0
+      ],
+      [
+        2,
+        0,
+        183,
+        3
+      ],
+      [
+        2,
+        0,
+        3,
+        138
+      ]
+    ],
+    "per_class": {
+      "BENIGN": {
+        "precision": 0.9106933019976499,
+        "recall": 0.9847522236340533,
+        "f1-score": 0.9462759462759462,
+        "support": 787.0
+      },
+      "DEMO_BRUTE_FORCE": {
+        "precision": 0.4,
+        "recall": 0.07317073170731707,
+        "f1-score": 0.12371134020618557,
+        "support": 82.0
+      },
+      "DEMO_DDOS": {
+        "precision": 0.9481865284974094,
+        "recall": 0.973404255319149,
+        "f1-score": 0.9606299212598425,
+        "support": 188.0
+      },
+      "DEMO_SCAN": {
+        "precision": 0.9787234042553191,
+        "recall": 0.965034965034965,
+        "f1-score": 0.971830985915493,
+        "support": 143.0
+      },
+      "accuracy": 0.9183333333333333,
+      "macro avg": {
+        "precision": 0.8094008086875946,
+        "recall": 0.7490905439238711,
+        "f1-score": 0.7506120484143668,
+        "support": 1200.0
+      },
+      "weighted avg": {
+        "precision": 0.8897767856984783,
+        "recall": 0.9183333333333333,
+        "f1-score": 0.8953614631657024,
+        "support": 1200.0
+      }
+    }
+  },
+  "aggregates": {
+    "RF unweighted": {
+      "accuracy": {
+        "mean": 0.9198333333333334,
+        "sd": 0.002788866755113557
+      },
+      "macro_precision": {
+        "mean": 0.8331508168392638,
+        "sd": 0.04624006736129034
+      },
+      "macro_recall": {
+        "mean": 0.7366649575007911,
+        "sd": 0.0063655228939327015
+      },
+      "macro_f1": {
+        "mean": 0.7299900040927476,
+        "sd": 0.00846955490031637
+      },
+      "attack_recall": {
+        "mean": 0.8043583535108958,
+        "sd": 0.004657477981034223
+      },
+      "benign_fpr": {
+        "mean": 0.0055908513341804324,
+        "sd": 0.0006959625889519262
+      },
+      "fit_seconds": {
+        "mean": 0.23810412619995985,
+        "sd": 0.014494781835553007
+      },
+      "batch_inference_ms_per_row": {
+        "mean": 0.01059972000007292,
+        "sd": 0.0005089502491148349
+      }
+    },
+    "RF balanced": {
+      "accuracy": {
+        "mean": 0.9191666666666667,
+        "sd": 0.00131761569173682
+      },
+      "macro_precision": {
+        "mean": 0.8259779466353825,
+        "sd": 0.01510553952751641
+      },
+      "macro_recall": {
+        "mean": 0.752052260771646,
+        "sd": 0.0018752785073958083
+      },
+      "macro_f1": {
+        "mean": 0.7565861396618114,
+        "sd": 0.004582672295482975
+      },
+      "attack_recall": {
+        "mean": 0.8184019370460047,
+        "sd": 0.002965483950100731
+      },
+      "benign_fpr": {
+        "mean": 0.0144853875476493,
+        "sd": 0.00212620082981976
+      },
+      "fit_seconds": {
+        "mean": 0.21953865460000088,
+        "sd": 0.020784429254223143
+      },
+      "batch_inference_ms_per_row": {
+        "mean": 0.012910752999990411,
+        "sd": 0.004161745353579048
+      }
+    },
+    "DT unweighted": {
+      "accuracy": {
+        "mean": 0.8633333333333333,
+        "sd": 0.0016666666666666496
+      },
+      "macro_precision": {
+        "mean": 0.7463441599354016,
+        "sd": 0.0031220698648890114
+      },
+      "macro_recall": {
+        "mean": 0.7311188383506357,
+        "sd": 0.0038431042755029394
+      },
+      "macro_f1": {
+        "mean": 0.7383019417550978,
+        "sd": 0.0032096140658888707
+      },
+      "attack_recall": {
+        "mean": 0.8242130750605327,
+        "sd": 0.0063139974868790935
+      },
+      "benign_fpr": {
+        "mean": 0.0770012706480305,
+        "sd": 0.0023082467756778834
+      },
+      "fit_seconds": {
+        "mean": 0.04492915500004528,
+        "sd": 0.004139659141138024
+      },
+      "batch_inference_ms_per_row": {
+        "mean": 0.0006846456667517486,
+        "sd": 0.00021554992114327016
+      }
+    },
+    "DT balanced": {
+      "accuracy": {
+        "mean": 0.8165000000000001,
+        "sd": 0.004183300132670387
+      },
+      "macro_precision": {
+        "mean": 0.6915719331054527,
+        "sd": 0.004847731228285559
+      },
+      "macro_recall": {
+        "mean": 0.7010367912067675,
+        "sd": 0.005423232606454019
+      },
+      "macro_f1": {
+        "mean": 0.6946588440511038,
+        "sd": 0.00503671697767065
+      },
+      "attack_recall": {
+        "mean": 0.8338983050847458,
+        "sd": 0.0036720946460297864
+      },
+      "benign_fpr": {
+        "mean": 0.14282083862770012,
+        "sd": 0.004804998831305978
+      },
+      "fit_seconds": {
+        "mean": 0.03702843159999247,
+        "sd": 0.0017867945463834359
+      },
+      "batch_inference_ms_per_row": {
+        "mean": 0.0006390281666123581,
+        "sd": 9.353979850386328e-05
+      }
+    }
+  },
+  "trial_count": 20,
+  "model_sha256": "a32bab5ea3eee884491e2a751c0ec26d43c6a68ea6930d98bd03e88bc2b04d12"
+}
