@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Local settings and runtime data
+.env
+.env.*
+!.env.example
+/runtime/
+*.sqlite*
+*.db
+*.pcap
+*.pcapng
+
+# Local dashboard backups and exports
+/web/index_old.html
+/web/index_backup.html
+/web/index_live_fix.html
+audit-export*.json
+live-warnings*.json
+flow-labels*.csv
+live-validation*.json
