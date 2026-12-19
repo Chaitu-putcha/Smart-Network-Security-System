@@ -6,7 +6,16 @@
 #dismiss{float:right;background:transparent;border:0;color:white;font-size:20px}
 #queue td{white-space:normal;min-width:86px}#queue td:nth-child(5){min-width:180px}
 summary{cursor:pointer;font-weight:600}.sidebar{overflow:auto}.nav{margin-top:24px}
-</style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><div class="mark">◈</div><div>Sentinel Flow<div class="sub">Network security</div></div></div><nav class="nav"><button class="active" data-tab="live">◉ &nbsp; Live dashboard</button><button data-tab="review">◇ &nbsp; Threat analysis <span style="color:var(--amber)" id="watchCount"></span></button><button data-tab="overview">▤ &nbsp; Dataset replay</button><button data-tab="packets">◎ &nbsp; Packet &amp; flow analysis</button><button data-tab="evaluation">▤ &nbsp; Model evaluation</button><button data-tab="audit">◆ &nbsp; Audit history</button></nav><div class="foot">B.Tech Final Year Project<br><b>Batch 6 · CSE-A</b><br>Raghu Engineering College</div></aside>
+
+.sfFlex{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
+.sfFlex h2{margin:0 auto 0 0}
+#mix{display:flex;height:14px;border-radius:6px;overflow:hidden;background:var(--border);margin:16px 0}
+#mix i{transition:width .35s}
+#mixKey b{font-size:19px;margin-left:6px}
+#historyview input{color-scheme:dark;max-width:100%}
+#historyview label{display:grid;gap:5px;color:var(--muted)}
+#historyview .controls{align-items:end}
+</style></head><body><div class="layout"><aside class="sidebar"><div class="brand"><div class="mark">◈</div><div>Sentinel Flow<div class="sub">Network security</div></div></div><nav class="nav"><button class="active" data-tab="live">◉ &nbsp; Live dashboard</button><button data-tab="review">◇ &nbsp; Threat analysis <span style="color:var(--amber)" id="watchCount"></span></button><button data-tab="overview">▤ &nbsp; Dataset replay</button><button data-tab="packets">◎ &nbsp; Packet &amp; flow analysis</button><button data-tab="evaluation">▤ &nbsp; Model evaluation</button><button data-tab="historyview">◷ &nbsp; Threat history</button><button data-tab="audit">◆ &nbsp; Audit history</button></nav><div class="foot">B.Tech Final Year Project<br><b>Batch 6 · CSE-A</b><br>Raghu Engineering College</div></aside>
 <main class="main"><div class="top"><div><div class="eyebrow">Threat analysis console</div><h1 id="title">Live dashboard</h1><div class="muted">Smart Network Security System for Real-Time Intrusion Detection and Threat Analysis</div></div><span class="pill" id="conn">Connecting</span></div>
 <div class="notice" id="datasetnotice" style="display:none"><b id="mode">Dataset loading…</b> · Recorded flow replay only. Predictions are unverified alerts, not confirmed attacks.</div>
 <section id="overview" class="section"><div class="controls"><button class="primary" id="start">▶ Start replay</button><button class="secondary" id="stop">■ Stop</button><label class="muted">Rate <select id="rate"><option value="10">10 flows/s</option><option value="5">5 flows/s</option><option value="20">20 flows/s</option><option value="50">50 flows/s</option><option value="0">As fast as possible</option></select></label><span class="spacer"></span><label class="small">Optional authorized CSV <input class="file" id="file" type="file" accept=".csv"></label><span id="runstatus" class="status">Idle</span></div><div class="error" id="err"></div>
@@ -18,6 +27,12 @@ summary{cursor:pointer;font-weight:600}.sidebar{overflow:auto}.nav{margin-top:24
 <div class="controls"><label>Interface <select id="liveiface"></select></label><button class="secondary" id="loadifaces">Refresh interfaces</button><label>Packet threshold (pps per direction) <input class="secondary" type="number" min="1" max="10000000" value="5000" id="livethreshold" style="width:110px"></label><button class="primary" id="livestart">▶ Start monitoring</button><button class="secondary" id="livestop">■ Stop</button><span class="status" id="livestatus">Idle</span></div>
 <div class="error" id="liveerror"></div>
 <div class="grid"><div class="card"><h3>Download rate</h3><div class="value green" id="lrx">—</div><div class="small muted">Megabits per second</div></div><div class="card"><h3>Upload rate</h3><div class="value" id="ltx">—</div><div class="small muted">Megabits per second</div></div><div class="card"><h3>Inbound packets/s</h3><div class="value" id="lrp">—</div></div><div class="card"><h3>Outbound packets/s</h3><div class="value" id="ltp">—</div></div></div>
+
+<div class="panel" style="margin-top:16px">
+<div class="sfFlex"><h2>Live flow comparison</h2><span class="muted" id="mixState"></span><button class="secondary" id="mixGo">Packet settings →</button></div>
+<div id="mix" aria-hidden="true"><i style="background:var(--teal)"></i><i style="background:var(--red)"></i><i style="background:var(--muted)"></i></div>
+<div class="sfFlex" id="mixKey"><span class="green">■ Normal estimate <b id="mixGood">—</b></span><span style="color:var(--red)">■ Suspicious estimate <b id="mixBad">—</b></span><span class="muted">■ Unscored <b id="mixOther">—</b></span></div>
+<div style="margin-top:10px" class="muted small" id="mixNote"></div></div>
 <div class="panel" style="margin:16px 0"><h2>Live traffic history</h2><div class="muted small" id="livesamples">Waiting for sampling</div><div style="display:flex;gap:18px;margin:10px 0"><span class="green">■ Download (Mbps)</span><span style="color:#64a7ff">■ Upload (Mbps)</span></div><canvas id="livechart" width="1000" height="245" style="width:100%;height:auto;display:block" aria-label="Traffic rate timeline"></canvas></div>
 <div class="controls"><div><h2 style="margin:0">Recorded ML replay</h2><div class="muted small">CIC-IDS2017 sample, separate from live Wi-Fi</div></div><button id="demostart" class="primary">Run 300 flows</button><button id="demostop" class="secondary">Stop replay</button><b id="demostats"></b><span class="spacer"></span><button class="secondary" id="sessionreport">Download demo report</button></div><div id="demoerror" class="error"></div>
 <div class="panel"><h2>Live threshold warnings</h2><p class="muted small">A warning is created after three consecutive samples at or above the chosen packet-rate threshold in either direction. Session-only list; separate from replay audit. High rates can be normal; no attack classification or blocking is performed.</p><div class="tablewrap"><table><thead><tr><th>UTC time</th><th>Direction</th><th>Observed PPS</th><th>Threshold PPS</th><th>Warning</th></tr></thead><tbody id="livealerts"><tr><td colspan="5" class="empty">No observations yet</td></tr></tbody></table></div></div>
@@ -30,14 +45,15 @@ summary{cursor:pointer;font-weight:600}.sidebar{overflow:auto}.nav{margin-top:24
 </section><section id="evaluation" class="section"><div class="panel"><h2>Held-out test evaluation</h2><div class="muted" id="dataset"></div><div class="grid" style="margin-top:16px" id="evalcards"></div></div><div class="row"><div class="panel"><h2>Mean macro F1 across trials</h2><div id="modelbars"></div></div><div class="panel"><h2>Model comparison</h2><div class="tablewrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Macro F1</th></tr></thead><tbody id="compare"></tbody></table></div></div></div><div class="panel"><h2>Selected model confusion matrix</h2><div class="muted small">Rows = actual; columns = predicted. Held-out records.</div><div class="tablewrap" id="matrix"></div></div><div class="panel" style="margin-top:16px"><h2>Binary validation</h2><p class="muted">DDoS is the positive class. A dash means the denominator is zero. These metrics exclude unscored flows and pattern rules.</p>
 <h3>Saved holdout predictions</h3><div id="holdout"></div>
 <h3>Independent live labels</h3><p>Stop capture, then load the last 200 retained flows. Match scored flows to independent lab records. Leave uncertain cases unknown. Metrics cover the labelled subset only.</p>
-<button id="getFlows" class="secondary">Load scored flows</button> <button id="validate" class="primary">Evaluate labels</button>
+<div class="sfFlex" style="margin-bottom:12px"><button class="secondary" disabled id="templateSF">Download label CSV</button><label>Import completed CSV <input disabled type="file" id="csvSF" accept=".csv"></label><button disabled class="secondary" id="resultSF">Export metrics JSON</button></div>
+<p class="muted small">Use the exact timestamp from the template. Fill label with BENIGN or DDoS from independent evidence, or leave blank. Import replaces the current selections.</p><button id="getFlows" class="secondary">Load scored flows</button> <button id="validate" class="primary">Evaluate labels</button>
 <p id="labstatus" class="muted"></p><div id="livevalid"></div><div id="labelbox" class="tablewrap" style="max-height:330px"></div></div>
 </section>
 <section id="audit" class="section"><div class="panel"><h2>Checkpointed alert history</h2><p class="muted">Local SHA-256 chain, separate checkpoint file. This is not a blockchain or protection against control of both log and checkpoint.</p><button class="primary" id="verify">Verify log</button> <button class="secondary" id="export">Export recent JSON</button><div class="detail" id="auditstatus">Not checked</div></div><div class="panel" style="margin-top:16px"><h2>Recent stored events</h2><div class="tablewrap"><table><thead><tr><th>Sequence</th><th>Event</th><th>Category</th><th>SHA-256 prefix</th></tr></thead><tbody id="auditrows"></tbody></table></div></div></section>
 <section id="review" class="section">
 <div class="controls">
-<button class="primary" id="examples">▶ Run safe demo</button>
-<button class="secondary" id="showLive">Live indicators</button>
+<button class="primary" id="showLive">Live indicators</button>
+<button class="secondary" id="examples">Run safe demo</button>
 <label><input type="checkbox" id="tone"> Alert sound</label>
 <label><input type="checkbox" id="mask" checked> Hide IPs</label>
 <span class="spacer"></span><select id="level" aria-label="Filter priority"><option>All priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select>
@@ -50,10 +66,21 @@ summary{cursor:pointer;font-weight:600}.sidebar{overflow:auto}.nav{margin-top:24
 <details class="panel"><summary>Check failed sign-ins from a CSV</summary><p>Use an authorized log with the exact header <code>timestamp,source_ip,outcome</code>. Use ISO times with a timezone, IPv4 and failure or success. Five failures within 60 seconds from one address trigger a review. Up to 10,000 rows.</p><input type="file" id="loginfile" accept=".csv"><button class="secondary" id="logincheck">Check log</button></details>
 <div class="error" id="reviewError"></div></section>
 <aside id="toast" hidden role="status"><button id="dismiss" aria-label="Dismiss notification">×</button><b id="toastTitle"></b><div id="toastBody"></div></aside>
+
+<section id="historyview" class="section">
+<div class="notice">Live warnings only · Up to 1,000 entries saved in this browser on this port while the dashboard is open. No IP addresses, demo alerts or replay results. Dates use your local time.</div>
+<div class="controls">
+<label>From<input type="date" id="hFrom"></label><label>Through<input type="date" id="hTo"></label>
+<label>Priority<select id="hLevel"><option value="">All priorities</option><option>Critical</option><option>High</option><option>Medium</option><option>Low</option></select></label>
+<label>Search<input type="search" id="hQuery" placeholder="Pattern or evidence"></label>
+<button class="secondary" id="hReset">Reset filters</button><button class="primary" id="hSave">Export JSON</button></div>
+<div class="error" id="hError"></div>
+<div class="panel"><div class="sfFlex"><h2>Warning log</h2><span class="muted" id="hCount"></span></div>
+<div class="tablewrap"><table><thead><tr><th>Local date &amp; time</th><th>Priority</th><th>Pattern</th><th>Evidence</th></tr></thead><tbody id="hRows"></tbody></table></div></div></section>
 </main></div>
 <script>
 const $=id=>document.getElementById(id);const txt=(id,value)=>$(id).textContent=value;let latest=[];const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const fmt=(x,u='')=>x==null?'—':Number(x).toLocaleString(undefined,{maximumFractionDigits:2})+u;const pct=x=>fmt(x*100,'%');let loading=false;
-document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');txt('title',({review:'Threat analysis',overview:'Dataset replay',evaluation:'Model evaluation',audit:'Audit verification',live:'Live dashboard',packets:'Packet and flow analysis'})[b.dataset.tab]);$('datasetnotice').style.display=['live','packets','review'].includes(b.dataset.tab)?'none':'';if(b.dataset.tab==='live'){loadIfaces();liveRefresh()}if(b.dataset.tab==='packets'){loadCaptureIfaces();packetRefresh()}});
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.nav button,.section').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active');txt('title',({historyview:'Threat history',review:'Threat analysis',overview:'Dataset replay',evaluation:'Model evaluation',audit:'Audit verification',live:'Live dashboard',packets:'Packet and flow analysis'})[b.dataset.tab]);$('datasetnotice').style.display=['live','packets','review','historyview'].includes(b.dataset.tab)?'none':'';if(b.dataset.tab==='review')openLive();if(b.dataset.tab==='live'){loadIfaces();liveRefresh();mixRefresh()}if(b.dataset.tab==='packets'){loadCaptureIfaces();packetRefresh()}});
 async function req(path,data){const res=await fetch(path,data?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}:{});const o=await res.json();if(!res.ok)throw Error(o.error||'Request failed');return o}
 function bars(el,items,total){el.classList.remove('empty');el.innerHTML=items.length?items.map(([k,v])=>'<div class="barrow"><span>'+esc(k)+'</span><div class="track"><div class="fill" style="width:'+Math.max(0,Math.min(100,v/Math.max(total,1)*100))+'%"></div></div><b>'+fmt(v)+'</b></div>').join(''):'<p class="muted">No data yet</p>'}
 function auditText(a){return (a.ok?'✓ ':'⚠ ')+a.message+' · '+a.verified+' / '+a.total+' verified'}
@@ -81,7 +108,7 @@ let capBusy=false;
 async function loadCaptureIfaces(){try{const items=await req('/api/packets/interfaces'),select=$('captureiface'),old=select.value;select.innerHTML='';for(const i of items){const o=document.createElement('option');o.value=i.id;o.textContent=i.name+' ('+i.addresses.join(', ')+')';select.appendChild(o)}if(items.some(i=>i.id===old))select.value=old;else{const wifi=items.find(i=>/wi.?fi|wlan|wireless/i.test(i.name));if(wifi)select.value=wifi.id}txt('captureerror',items.length?'':'No eligible IPv4 capture interfaces found')}catch(e){txt('captureerror','Packet capture unavailable: '+e.message+'. Check the optional Scapy/Npcap setup.')}}
 async function packetRefresh(){try{const d=await req('/api/packets/status');captureData=d;txt('capturestatus',d.status+(d.interface?' · '+d.interface:''));const running=['Starting','Running'].includes(d.status);for(const id of ['captureiface','capturelist','captureauth','captureml'])$(id).disabled=running;$('capturestart').disabled=running||capBusy;$('capturestop').disabled=!running;if(d.error)txt('captureerror',d.error);for(const [id,key] of [['cpkt','packets'],['cflow','flows'],['cscored','scored'],['creview','reviews']])txt(id,fmt(d[key]));txt('capstats','Active flows: '+d.active+' · Dropped/invalid accepted records: '+d.dropped+' · Last 200 completed flows retained. OS/kernel capture losses are not measured.');$('capturerows').innerHTML=d.recent.map(a=>'<tr><td>'+esc(a.src_ip)+':'+a.src_port+'</td><td>'+esc(a.dst_ip)+':'+a.dst_port+'</td><td>'+esc(a.protocol)+'</td><td>'+fmt(a.packets)+'</td><td>'+fmt(a.payload_bytes)+'</td><td>'+esc(a.end_reason)+'</td><td>'+esc(a.prediction?a.prediction+' (score '+pct(a.score)+')':'Not scored')+'</td></tr>').join('')||'<tr><td colspan="7" class="empty">No completed flows</td></tr>';}catch(e){txt('captureerror',e.message)}}
 $('capturelist').onclick=loadCaptureIfaces;
-$('capturestart').onclick=async()=>{capBusy=true;txt('captureerror','');try{await req('/api/packets/start',{interface:$('captureiface').value,authorized:$('captureauth').checked,experimental:$('captureml').checked})}catch(e){txt('captureerror',e.message)}finally{capBusy=false;packetRefresh()}};
+$('capturestart').onclick=async()=>{resetSF();$('labelbox').innerHTML='';txt('labstatus','Stop capture and load scored flows.');capBusy=true;txt('captureerror','');try{await req('/api/packets/start',{interface:$('captureiface').value,authorized:$('captureauth').checked,experimental:$('captureml').checked})}catch(e){txt('captureerror',e.message)}finally{capBusy=false;packetRefresh()}};
 $('capturestop').onclick=async()=>{try{await req('/api/packets/stop',{})}catch(e){txt('captureerror',e.message)}packetRefresh()};
 $('captureexport').onclick=()=>{if(!captureData)return;const url=URL.createObjectURL(new Blob([JSON.stringify(captureData,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='local-flow-session.json';a.click();URL.revokeObjectURL(url)};
 setInterval(()=>{if($('packets').classList.contains('active'))packetRefresh()},1000);
@@ -94,7 +121,7 @@ const [a,b,c,d]=await Promise.all(['status','live/status','packets/status','metr
 const report=['Sentinel Flow | Batch 6, CSE-A | Raghu Engineering College',new Date().toISOString(),'','LIVE INTERFACE COUNTERS',b.status+' | '+(b.interface||'No interface')+' | '+b.samples+' samples','Latest download / upload (Mbps): '+fmt(b.latest?.download_mbps)+' / '+fmt(b.latest?.upload_mbps),'Latest inbound / outbound (pps): '+fmt(b.latest?.rx_pps)+' / '+fmt(b.latest?.tx_pps),'Retained warnings: '+b.alerts.length+' | threshold (pps): '+fmt(b.threshold_pps),'High traffic may be legitimate.','', 'RECORDED ML REPLAY',a.run.source+' | '+a.run.status,'Processed: '+a.run.processed+' / '+a.run.offered,'Benign: '+a.run.benign+' | Flagged: '+a.run.threats,'Throughput: '+fmt(a.run.throughput)+' flows/s | p95 alert time: '+fmt(a.run.p95_alert_ms)+' ms','All stored replay alerts: '+auditText(a.audit),'','HELD-OUT MODEL EVALUATION',d.data_mode+' | '+d.split.test+' rows | '+d.chosen_model,'Accuracy: '+pct(d.chosen_metrics.accuracy)+' | macro F1: '+d.chosen_metrics.macro_f1,'This measures performance only on the bundled test split.','','OPTIONAL LOCAL PACKET ANALYSIS',c.status+' | packets: '+c.packets+' | completed flows: '+c.flows+' | scored: '+c.scored+' | review flags: '+c.reviews,'Experimental predictions require validation. No IP endpoints included in this summary.'].join('\n');
 const a1=document.createElement('a');a1.href=URL.createObjectURL(new Blob([report],{type:'text/plain;charset=utf-8'}));a1.download='SentinelFlow-Demo.txt';a1.click();setTimeout(()=>URL.revokeObjectURL(a1.href),1000)
 }catch(e){txt('demoerror',e.message)}};
-loadIfaces();liveRefresh();refresh();evaluation();setInterval(refresh,1000);
+loadIfaces();liveRefresh();mixRefresh();refresh();evaluation();setInterval(refresh,1000);
 let context,hideTimer,source='Live',items=[],liveItems=[],seen=new Set(),initialized=false;
 const priorities=['Critical','High','Medium','Low'],colors=['#ff8793','#ffc46d','#7dbbff','#4aded0'];
 function beep(){
@@ -113,6 +140,14 @@ function visibleEvents(){
  return items.filter(x=>$('level').value==='All priorities'||x.level===$('level').value).map(x=>({...x,peer:$('mask').checked&&x.peer.includes('.')?'Hidden':x.peer}))
 }
 function showReview(){
+ const live=source==='Live';
+ $('showLive').className=live?'primary':'secondary';
+ $('showLive').setAttribute('aria-pressed',String(live));
+ txt('showLive',live?'● Live indicators':'← Back to live');
+ $('examples').hidden=source==='Demo';
+ $('sourceNote').style.background=live?'#113437':'';
+ $('sourceNote').style.color=live?'#a7f5e1':'';
+ $('sourceNote').style.borderColor=live?'#237065':'';
  const rows=visibleEvents();
  txt('sourceNote',source==='Live'?'Live · Start Packet & flow analysis for inbound TCP patterns, or Live dashboard for rate warnings. Each monitor resets its own list on restart.':source==='Demo'?'SIMULATED · Four patterns from synthetic records. No network traffic generated. Live capture is separate.':'IMPORTED · Only failed sign-ins in the selected CSV. Results stay in this browser session.');
  txt('queueTitle',source+' review queue');txt('queueTotal',rows.length+' shown / '+items.length+' retained');
@@ -123,14 +158,21 @@ function displaySource(name,data){
  source=name;items=data;$('level').selectedIndex=0;txt('reviewError','');showReview()
 }
 $('mask').onchange=$('level').onchange=showReview;
-$('showLive').onclick=()=>displaySource('Live',liveItems);
-$('examples').onclick=async()=>{try{displaySource('Demo',await req('/api/example'));announce('DEMO · '+items.length+' review alerts','Synthetic examples only. Check the evidence column.')}catch(e){txt('reviewError',e.message)}};
-$('logincheck').onclick=async()=>{try{const file=$('loginfile').files[0];if(!file||file.size>7500000)throw Error('Choose a CSV under 7.5 MB');displaySource('Imported',await req('/api/log-review',{csv:await file.text()}))}catch(e){txt('reviewError',e.message)}};
+let modeRevision=0;
+function openLive(){
+ modeRevision++;
+ clearTimeout(hideTimer);$('toast').hidden=true;
+ displaySource('Live',liveItems);
+}
+$('showLive').onclick=openLive;
+$('examples').onclick=async()=>{const token=++modeRevision;try{const records=await req('/api/example');if(token!==modeRevision)return;displaySource('Demo',records);announce('DEMO · '+items.length+' review alerts','Synthetic examples only. Check the evidence column.')}catch(e){if(token===modeRevision)txt('reviewError',e.message)}};
+$('logincheck').onclick=async()=>{const token=++modeRevision;try{const file=$('loginfile').files[0];if(!file||file.size>7500000)throw Error('Choose a CSV under 7.5 MB');const records=await req('/api/log-review',{csv:await file.text()});if(token===modeRevision)displaySource('Imported',records)}catch(e){if(token===modeRevision)txt('reviewError',e.message)}};
 $('saveEvents').onclick=()=>{const a=document.createElement('a');a.download='SentinelFlow-'+source+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({source,events:visibleEvents()},null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)};
 async function reviewTick(){
  try{
  const d=await req('/api/review');
  liveItems=d.events.concat(d.rates.map(x=>({time:x.timestamp,level:'Medium',kind:x.direction+' traffic spike',peer:'—',proto:'Interface',port:'—',reason:x.rate_pps+' packets/s vs '+x.threshold_pps+' threshold for 3 samples'}))).sort((a,b)=>b.time.localeCompare(a.time));
+ rememberSF(liveItems);
  const fresh=liveItems.filter(x=>!seen.has(x.time+x.kind));
  if(initialized&&fresh.length)announce('LIVE · '+fresh[0].level+' priority',fresh[0].kind+' · Review in Threat analysis');
  initialized=true;seen=new Set(liveItems.map(x=>x.time+x.kind));
@@ -142,15 +184,101 @@ function renderMetrics(id,m){
  $(id).innerHTML='<div class="tablewrap"><table><tr>'+['Rows','Accuracy','Precision','Recall','F1','False positive rate'].map(t=>'<th>'+t+'</th>').join('')+'</tr><tr><td>'+m.n+'</td>'+['accuracy','precision','recall','f1','fpr'].map(k=>'<td>'+(m[k]==null?'—':pct(m[k]))+'</td>').join('')+'</tr></table></div><p class="muted">TP '+m.tp+' · FP '+m.fp+' · TN '+m.tn+' · FN '+m.fn+'</p>'
 }
 $('getFlows').onclick=async()=>{try{
+ resetSF();
  $('livevalid').innerHTML='';$('labelbox').innerHTML='';
  const d=await req('/api/packets/status');
  if(['Starting','Running'].includes(d.status))throw Error('Stop packet capture first.');
  const scored=d.recent.filter(x=>x.prediction);
  txt('labstatus',scored.length+' scored / '+d.recent.length+' retained. No independent labels supplied yet.');
+ if(new Set(scored.map(x=>x.timestamp)).size!==scored.length)throw Error('Duplicate timestamps. Use a new capture to avoid ambiguous labels.');
+ stampsSF=scored.map(x=>x.timestamp);retainedSF=d.recent.length;
+ $('templateSF').disabled=$('csvSF').disabled=!scored.length;
  if(scored.length)$('labelbox').innerHTML='<table><tr><th>Completion time (UTC)</th><th>Local session endpoints</th><th>Independent label</th></tr>'+scored.map(x=>'<tr><td>'+esc(x.timestamp)+'</td><td>'+esc(x.src_ip)+':'+x.src_port+' → '+esc(x.dst_ip)+':'+x.dst_port+'</td><td><select data-stamp="'+esc(x.timestamp)+'"><option value="">Unknown</option><option>BENIGN</option><option>DDoS</option></select></td></tr>').join('')+'</table>'
  }catch(e){txt('labstatus',e.message)}};
-$('labelbox').onchange=()=>{$('livevalid').innerHTML='';txt('labstatus','Evaluate only independently verified labels.')};
-$('validate').onclick=async()=>{try{const labels={};document.querySelectorAll('[data-stamp]').forEach(s=>{if(s.value)labels[s.dataset.stamp]=s.value});renderMetrics('livevalid',await req('/api/validate',{labels}));txt('labstatus','Manually labelled subset · limited evidence')}catch(e){txt('labstatus',e.message)}};
+function downloadSF(name,data){
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type:name.endsWith('.csv')?'text/csv':'application/json'}));
+ link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+$('mixGo').onclick=()=>document.querySelector('[data-tab="packets"]').click();
+async function mixRefresh(){
+ if(!$('live').classList.contains('active'))return;
+ try{
+ const d=await req('/api/packets/status'), n=d.flows;
+ txt('mixState',d.status+' · '+fmt(n)+' completed · '+(n?pct(d.scored/n):'—')+' scored');
+ [d.scored-d.reviews,d.reviews,n-d.scored].forEach((v,i)=>{
+ txt(['mixGood','mixBad','mixOther'][i],fmt(v));$('mix').children[i].style.width=(n?100*v/n:0)+'%'});
+ txt('mixNote',!d.experimental?'Enable Experimental binary ML prediction before starting packet capture. Wi-Fi rate monitoring runs separately.':'Experimental BENIGN and DDoS predictions. Only eligible completed TCP flows are scored. Flags require review.')
+ }catch{txt('mixState','Offline · last known values')}
+}
+mixRefresh();setInterval(mixRefresh,1800);
+const hKey='sentinelflow.history.v1', hFields=['hFrom','hTo','hLevel','hQuery'];
+let hLog=[],hFiltered=[];
+try{const rows=JSON.parse(localStorage.getItem(hKey)||'[]');if(Array.isArray(rows))hLog=rows.filter(x=>x&&Number.isFinite(Date.parse(x.time))&&priorities.includes(x.level)).slice(0,1000)}catch{txt('hError','Browser storage unavailable. History may be temporary.')}
+function localDay(t){const d=new Date(t);return new Date(d.getTime()-60000*d.getTimezoneOffset()).toISOString().slice(0,10)}
+function renderLog(){
+ const [a,b,l,q]=hFields.map(id=>$(id).value.trim());
+ hFiltered=hLog.filter(x=>{const day=localDay(x.time);return (!a||day>=a)&&(!b||day<=b)&&(!l||l===x.level)&&(x.kind+' '+x.reason).toLowerCase().includes(q.toLowerCase())});
+ txt('hCount',a&&b&&a>b?'Check the date range':hFiltered.length+' shown / '+hLog.length+' saved');
+ $('hSave').disabled=!hFiltered.length;
+ $('hRows').innerHTML=hFiltered.map(x=>'<tr><td>'+localDay(x.time)+' '+new Date(x.time).toTimeString().slice(0,8)+'</td><td style="color:'+colors[priorities.indexOf(x.level)]+'">'+esc(x.level)+'</td><td>'+esc(x.kind)+'</td><td>'+esc(x.reason)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No matching live warnings</td></tr>'
+}
+function rememberSF(rows){
+ const key=x=>x.time+'|'+x.kind+'|'+x.reason,ids=new Set(hLog.map(key));
+ const add=[];
+ for(const {time,level,kind,reason} of rows){
+ const x={time,level,kind,reason};
+ if(!ids.has(key(x))&&Number.isFinite(Date.parse(time))){ids.add(key(x));add.push(x)}
+ }
+ if(!add.length)return;
+ hLog=add.concat(hLog).sort((x,y)=>Date.parse(y.time)-Date.parse(x.time)).slice(0,1000);
+ try{localStorage.setItem(hKey,JSON.stringify(hLog))}catch{txt('hError','History could not be saved. Export this view before closing.')}
+ renderLog()
+}
+hFields.forEach(id=>$(id).oninput=renderLog);
+$('hReset').onclick=()=>{hFields.forEach(id=>$(id).value='');renderLog()};
+$('hSave').onclick=()=>downloadSF('live-warnings.json',hFiltered);renderLog();
+let stampsSF=[],retainedSF=0,metricsSF=null,revisionSF=0;
+function clearSF(){revisionSF++;metricsSF=null;$('resultSF').disabled=true;$('livevalid').innerHTML=''}
+function resetSF(){clearSF();stampsSF=[];$('templateSF').disabled=$('csvSF').disabled=true}
+const selectorsSF=()=>Array.from(document.querySelectorAll('[data-stamp]'));
+$('labelbox').onchange=()=>{clearSF();txt('labstatus','Evaluate only independently verified labels.')};
+$('templateSF').onclick=()=>downloadSF('flow-labels.csv','timestamp,label\r\n'+stampsSF.map(t=>t+',').join('\r\n')+'\r\n');
+$('csvSF').onchange=async()=>{
+ const file=$('csvSF').files[0],rev=revisionSF;if(!file)return;
+ $('csvSF').value='';
+ try{
+ if(file.size>65536)throw Error('Use the supplied CSV template (maximum 64 KB).');
+ const [header,...lines]=(await file.text()).trim().split(/\r?\n/);
+ if(rev!==revisionSF)return;
+ if(header.replaceAll('"','')!=='timestamp,label')throw Error('Expected header timestamp,label');
+ const labels=new Map();
+ for(const row of lines.filter(x=>x.trim())){
+ const [stamp,label,...extra]=row.split(',').map(x=>x.trim().replace(/^"(.*)"$/,'$1'));
+ if(extra.length||!stampsSF.includes(stamp)||labels.has(stamp)||!['','BENIGN','DDoS'].includes(label))throw Error('Check timestamps, duplicate rows and labels. Use the current template.');
+ labels.set(stamp,label)
+ }
+ if(!labels.size)throw Error('No rows supplied.');
+ clearSF();selectorsSF().forEach(s=>s.value=labels.get(s.dataset.stamp)||'');
+ txt('labstatus',selectorsSF().filter(s=>s.value).length+' labels imported. Review before evaluating.')
+ }catch(e){txt('labstatus',e.message)}
+};
+$('validate').onclick=async()=>{
+ clearSF();const rev=revisionSF;
+ try{
+ const labels=Object.fromEntries(selectorsSF().filter(s=>s.value).map(s=>[s.dataset.stamp,s.value]));
+ if(!Object.keys(labels).length)throw Error('Load scored flows and supply at least one independent label.');
+ const d=await req('/api/packets/status');
+ if(rev!==revisionSF)return;
+ if(['Running','Starting'].includes(d.status)||JSON.stringify(stampsSF)!==JSON.stringify(d.recent.filter(x=>x.prediction).map(x=>x.timestamp)))throw Error('Capture changed. Stop and reload scored flows.');
+ const m=await req('/api/validate',{labels});if(rev!==revisionSF)return;
+ const note=new Set(Object.values(labels)).size<2?'Only one class labelled. Both classes are needed for a full comparison.':'Results apply only to independently labelled flows.';
+ metricsSF={evaluatedAt:new Date().toISOString(),retained:retainedSF,scored:stampsSF.length,coverage:m.n/stampsSF.length,note,metrics:m};
+ renderMetrics('livevalid',m);$('resultSF').disabled=false;
+ txt('labstatus',m.n+' of '+stampsSF.length+' scored flows labelled ('+pct(metricsSF.coverage)+') · '+retainedSF+' retained. '+note)
+ }catch(e){txt('labstatus',e.message)}
+};
+$('resultSF').onclick=()=>{if(metricsSF)downloadSF('live-validation.json',metricsSF)};
 req('/api/holdout').then(m=>renderMetrics('holdout',m)).catch(e=>txt('holdout',e.message));
 showReview();reviewTick();setInterval(reviewTick,1500);
 </script></body></html>
