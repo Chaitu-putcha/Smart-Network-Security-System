@@ -17,6 +17,7 @@ let timer=null,results=[],bad=0;
 const heights=flows.map(f=>Math.log1p(f[0]/1000)),peak=Math.max(...heights);
 el('chart').innerHTML=heights.map((h,i)=>'<rect x="'+3*i+'" y="'+(155-3-150*h/peak)+'" width="2.25" height="'+(3+150*h/peak)+'" fill="#385474"/>').join('');
 function paint(){
+ if(!el("flags").closest("section").hidden)renderFlags(); el("verification").textContent=results.length?"Ready to check "+results.length+" records":"Run a replay first.";el("exportLog").disabled=!results.length;
  const count=results.length;
  el('status').textContent=count===300?'Completed':timer?'Running':count?'Paused':'Ready';
  el('play').textContent=timer?'Pause':count===300?'Replay again':count?'Resume':'Start replay';
@@ -43,3 +44,23 @@ el('reset').onclick=reset;
 el('simulate').onclick=()=>{el('events').innerHTML=patterns.map(([l,k,r])=>'<div class="panel"><div class="top"><h2>'+k+'</h2><b class="red">'+l+'</b></div><p>'+r+'</p></div>').join('')};
 el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['flow,packets,duration_ms,prediction,score\n'+results.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download='replay.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 paint()
+
+el('setup').onclick=()=>buttons[3].click();
+function renderFlags(){
+ const flagged=results.filter(r=>r[3]==='DDoS');
+ el('total').textContent=flagged.length+' flagged out of '+results.length+' processed';
+ el('flags').innerHTML=flagged.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+}
+buttons[5].addEventListener('click',renderFlags);
+el('verify').onclick=()=>{
+ const ok=results.every(([num,n,d,label,pct],i)=>{
+ const f=flows[i],p=score(f);
+ return num===i+1&&n===f[1]+f[2]&&d===(f[0]/1000).toFixed(3)&&label===(p>.5?'DDoS':'BENIGN')&&pct===(100*Math.max(p,1-p)).toFixed(2)+'%'
+ });
+ el('verification').textContent=results.length?(ok?results.length+' records matched at '+new Date().toLocaleTimeString():'Mismatch found'):'Start a replay first.';
+};
+el('exportLog').onclick=()=>{
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify({source:'CIC-IDS2017 replay',columns:['flow','packets','duration_ms','prediction','score'],results})],{type:'application/json'}));
+ a.download='sentinelflow-replay.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};

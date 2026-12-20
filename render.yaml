@@ -3,5 +3,5 @@ services:
     name: sentinel-flow-batch6
     runtime: static
     branch: online-demo
-    buildCommand: echo "Static dashboard ready"
+    buildCommand: echo Static dashboard ready
     staticPublishPath: ./online
