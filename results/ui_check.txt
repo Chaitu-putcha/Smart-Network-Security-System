@@ -1,6 +1,0 @@
-Rows	Accuracy	Precision	Recall	F1	False positive rate
-1964	100%	100%	100%	100%	0%
-
-TP 1000 · FP 0 · TN 964 · FN 0
-Errors []
-Chromium UI passed: demo, sound control, notification, filter, masked JSON download, simulated rule update, evaluation, empty live sample.

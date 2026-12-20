@@ -1,1 +1,0 @@
-Browser visual test unavailable: Chromium launcher exists but executable is absent. JavaScript syntax check passed; HTTP endpoint tests passed. Windows UI remains to be tested.
